@@ -1,0 +1,492 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Computer hardware or stationery inventory item with real-time stock count.",
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Unique uppercase SKU identifier"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Product display title"
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Manufacturer or importer brand"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Computers",
+            "Printers & Paper",
+            "Peripherals",
+            "Executive Stationery",
+            "Office Supplies"
+          ]
+        },
+        "price": {
+          "type": "number",
+          "description": "Retail unit price in USD"
+        },
+        "wholesalePrice": {
+          "type": "number",
+          "description": "Bulk wholesale unit price in USD"
+        },
+        "stockCount": {
+          "type": "integer",
+          "description": "Current real-time warehouse stock units"
+        },
+        "reorderThreshold": {
+          "type": "integer",
+          "description": "Low-stock alert threshold"
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Selling unit label"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Detailed product description"
+        },
+        "specs": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Key technical specifications"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300000,
+          "description": "Product photography asset path or compressed image data URL"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "totalSold": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sku",
+        "name",
+        "brand",
+        "category",
+        "price",
+        "wholesalePrice",
+        "stockCount",
+        "reorderThreshold",
+        "unit",
+        "description",
+        "specs",
+        "imageUrl",
+        "featured",
+        "totalSold",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Verified customer profile and aggregated purchase analytics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "segment": {
+          "type": "string",
+          "enum": ["Retail", "Corporate", "Wholesale"]
+        },
+        "totalOrders": {
+          "type": "integer"
+        },
+        "totalSpent": {
+          "type": "number"
+        },
+        "lastOrderAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "phone",
+        "company",
+        "city",
+        "segment",
+        "totalOrders",
+        "totalSpent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer online order header and payment verification record.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 30,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "Telebirr / Bank Transfer",
+            "Cash on Delivery",
+            "Corporate Invoice"
+          ]
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["Retail", "Wholesale"]
+        },
+        "primaryCategory": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "itemSummary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Confirmed",
+            "Packing",
+            "Dispatched",
+            "Delivered",
+            "Cancelled"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "customerId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "deliveryAddress",
+        "paymentMethod",
+        "paymentReference",
+        "orderType",
+        "primaryCategory",
+        "itemSummary",
+        "itemCount",
+        "subtotal",
+        "deliveryFee",
+        "totalAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Individual product line item inside an order subcollection.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "lineTotal": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "orderId",
+        "customerId",
+        "productId",
+        "sku",
+        "productName",
+        "category",
+        "quantity",
+        "unitPrice",
+        "lineTotal"
+      ]
+    },
+    "InventoryLog": {
+      "title": "InventoryLog",
+      "description": "Immutable stock movement audit log for warehouse operations.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "changeType": {
+          "type": "string",
+          "enum": [
+            "Restock",
+            "Order Deduction",
+            "Adjustment",
+            "Initial Stock"
+          ]
+        },
+        "delta": {
+          "type": "integer"
+        },
+        "previousStock": {
+          "type": "integer"
+        },
+        "newStock": {
+          "type": "integer"
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productId",
+        "productName",
+        "sku",
+        "changeType",
+        "delta",
+        "previousStock",
+        "newStock",
+        "actorUid",
+        "actorName",
+        "note",
+        "createdAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Custom showroom or product gallery photograph with description and technical notes.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "collection": {
+          "type": "string",
+          "enum": [
+            "Workstations & Display",
+            "Printing & Archival Paper",
+            "Executive Stationery",
+            "Import Warehouse & Peripherals"
+          ]
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "technicalNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "origin": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300000
+        },
+        "linkedProductId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "collection",
+        "caption",
+        "technicalNote",
+        "origin",
+        "imageUrl",
+        "linkedProductId",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public product catalog with real-time stock tracking"
+    },
+    "/customers/{userId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer PII profile and order metrics isolated per user"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Online orders indexed by customerId"
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Order line items protected by parent order ownership"
+    },
+    "/inventoryLogs/{logId}": {
+      "schema": { "$ref": "#/entities/InventoryLog" },
+      "description": "Immutable stock movement audit log"
+    },
+    "/galleries/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Public showroom and product photography gallery items with descriptions"
+    }
+  }
+}

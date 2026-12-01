@@ -1,0 +1,6 @@
+{
+  "name": "Google Computer & Stationery Importer",
+  "description": "Shop, real-time inventory management, secure online ordering, and customer analytics for Google Computer & Stationery Importer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

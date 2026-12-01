@@ -1,0 +1,326 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        ('email' in request.auth.token &&
+          request.auth.token.email is string &&
+          request.auth.token.email.lower() == 'natnaeltsedeke63@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validators
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'sku', 'name', 'brand', 'category', 'price', 'wholesalePrice',
+        'stockCount', 'reorderThreshold', 'unit', 'description',
+        'specs', 'imageUrl', 'featured', 'totalSold', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'sku', 'name', 'brand', 'category', 'price', 'wholesalePrice',
+        'stockCount', 'reorderThreshold', 'unit', 'description',
+        'specs', 'imageUrl', 'featured', 'totalSold', 'createdAt', 'updatedAt'
+      ]) &&
+      data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 40 && data.sku.matches('^[A-Z0-9\\-]+$') &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+      data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80 &&
+      data.category in ['Computers', 'Printers & Paper', 'Peripherals', 'Executive Stationery', 'Office Supplies'] &&
+      data.price is number && data.price > 0 && data.price <= 100000000 &&
+      data.wholesalePrice is number && data.wholesalePrice > 0 && data.wholesalePrice <= 100000000 &&
+      data.stockCount is int && data.stockCount >= 0 && data.stockCount <= 1000000 &&
+      data.reorderThreshold is int && data.reorderThreshold >= 0 && data.reorderThreshold <= 100000 &&
+      data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+      data.description is string && data.description.size() >= 2 && data.description.size() <= 600 &&
+      data.specs is string && data.specs.size() <= 300 &&
+      data.imageUrl is string && data.imageUrl.size() <= 300000 &&
+      data.featured is bool &&
+      data.totalSold is int && data.totalSold >= 0 && data.totalSold <= 10000000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'phone', 'company',
+        'city', 'segment', 'totalOrders', 'totalSpent', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'phone', 'company',
+        'city', 'segment', 'totalOrders', 'totalSpent', 'lastOrderAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+      data.phone is string && data.phone.size() <= 40 &&
+      data.company is string && data.company.size() <= 120 &&
+      data.city is string && data.city.size() <= 80 &&
+      data.segment in ['Retail', 'Corporate', 'Wholesale'] &&
+      data.totalOrders is int && data.totalOrders >= 0 && data.totalOrders <= 1000000 &&
+      data.totalSpent is number && data.totalSpent >= 0 && data.totalSpent <= 10000000000 &&
+      (!('lastOrderAt' in data) || data.lastOrderAt is timestamp) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'orderNumber', 'customerId', 'customerName', 'customerEmail', 'customerPhone',
+        'deliveryAddress', 'paymentMethod', 'paymentReference', 'orderType',
+        'primaryCategory', 'itemSummary', 'itemCount', 'subtotal', 'deliveryFee',
+        'totalAmount', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'orderNumber', 'customerId', 'customerName', 'customerEmail', 'customerPhone',
+        'deliveryAddress', 'paymentMethod', 'paymentReference', 'orderType',
+        'primaryCategory', 'itemSummary', 'itemCount', 'subtotal', 'deliveryFee',
+        'totalAmount', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 30 && data.orderNumber.matches('^[A-Z0-9\\-]+$') &&
+      data.customerId is string && isValidId(data.customerId) &&
+      data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+      data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 150 &&
+      data.customerPhone is string && data.customerPhone.size() >= 4 && data.customerPhone.size() <= 40 &&
+      data.deliveryAddress is string && data.deliveryAddress.size() >= 3 && data.deliveryAddress.size() <= 240 &&
+      data.paymentMethod in ['Telebirr / Bank Transfer', 'Cash on Delivery', 'Corporate Invoice'] &&
+      data.paymentReference is string && data.paymentReference.size() <= 80 &&
+      data.orderType in ['Retail', 'Wholesale'] &&
+      data.primaryCategory is string && data.primaryCategory.size() >= 2 && data.primaryCategory.size() <= 60 &&
+      data.itemSummary is string && data.itemSummary.size() >= 2 && data.itemSummary.size() <= 300 &&
+      data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 5000 &&
+      data.subtotal is number && data.subtotal > 0 && data.subtotal <= 1000000000 &&
+      data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 1000000 &&
+      data.totalAmount is number && data.totalAmount > 0 && data.totalAmount <= 1001000000 &&
+      data.status in ['Confirmed', 'Packing', 'Dispatched', 'Delivered', 'Cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItem(data) {
+      return data.keys().hasAll([
+        'orderId', 'customerId', 'productId', 'sku', 'productName', 'category', 'quantity', 'unitPrice', 'lineTotal'
+      ]) &&
+      data.keys().hasOnly([
+        'orderId', 'customerId', 'productId', 'sku', 'productName', 'category', 'quantity', 'unitPrice', 'lineTotal'
+      ]) &&
+      data.orderId is string && isValidId(data.orderId) &&
+      data.customerId is string && isValidId(data.customerId) &&
+      data.productId is string && isValidId(data.productId) &&
+      data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 40 &&
+      data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 140 &&
+      data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+      data.quantity is int && data.quantity >= 1 && data.quantity <= 5000 &&
+      data.unitPrice is number && data.unitPrice > 0 && data.unitPrice <= 100000000 &&
+      data.lineTotal is number && data.lineTotal > 0 && data.lineTotal <= 1000000000;
+    }
+
+    function isValidInventoryLog(data) {
+      return data.keys().hasAll([
+        'productId', 'productName', 'sku', 'changeType', 'delta',
+        'previousStock', 'newStock', 'actorUid', 'actorName', 'note', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'productId', 'productName', 'sku', 'changeType', 'delta',
+        'previousStock', 'newStock', 'actorUid', 'actorName', 'note', 'createdAt'
+      ]) &&
+      data.productId is string && isValidId(data.productId) &&
+      data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 140 &&
+      data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 40 &&
+      data.changeType in ['Restock', 'Order Deduction', 'Adjustment', 'Initial Stock'] &&
+      data.delta is int && data.delta >= -100000 && data.delta <= 100000 &&
+      data.previousStock is int && data.previousStock >= 0 && data.previousStock <= 1000000 &&
+      data.newStock is int && data.newStock >= 0 && data.newStock <= 1000000 &&
+      data.actorUid is string && isValidId(data.actorUid) &&
+      data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 100 &&
+      data.note is string && data.note.size() <= 200 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+        'title', 'collection', 'caption', 'technicalNote', 'origin',
+        'imageUrl', 'linkedProductId', 'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'collection', 'caption', 'technicalNote', 'origin',
+        'imageUrl', 'linkedProductId', 'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+      data.collection in [
+        'Workstations & Display',
+        'Printing & Archival Paper',
+        'Executive Stationery',
+        'Import Warehouse & Peripherals'
+      ] &&
+      data.caption is string && data.caption.size() >= 2 && data.caption.size() <= 600 &&
+      data.technicalNote is string && data.technicalNote.size() <= 240 &&
+      data.origin is string && data.origin.size() <= 120 &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 300000 &&
+      data.linkedProductId is string && data.linkedProductId.size() <= 128 &&
+      data.createdBy is string && isValidId(data.createdBy) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Health check path for SDK connection test
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admins registry
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Public catalog & real-time stock tracking
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['stockCount', 'totalSold', 'updatedAt']) &&
+            incoming().stockCount < existing().stockCount &&
+            incoming().totalSold == existing().totalSold + (existing().stockCount - incoming().stockCount)
+          )
+        );
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Customer PII profiles & metrics
+    match /customers/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId) && isValidCustomer(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().totalOrders == 0 &&
+        incoming().totalSpent == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isValidCustomer(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(userId) && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'company', 'city', 'segment', 'updatedAt']) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['totalOrders', 'totalSpent', 'lastOrderAt', 'updatedAt']) &&
+                incoming().totalOrders == existing().totalOrders + 1 &&
+                incoming().totalSpent > existing().totalSpent &&
+                incoming().lastOrderAt == request.time
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Online orders
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (existing().customerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().customerId == request.auth.uid &&
+        incoming().status == 'Confirmed' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().customerId == existing().customerId &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().customerId == request.auth.uid &&
+            existing().status == 'Confirmed' &&
+            incoming().status == 'Cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(orderId) && isAdmin();
+
+      // Order line items subcollection (Master Gate + zero-get list query)
+      match /items/{itemId} {
+        allow get: if isSignedIn() && isValidId(orderId) && isValidId(itemId) && (
+          existing().customerId == request.auth.uid || isAdmin()
+        );
+        allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
+        allow create: if isVerified() && isValidId(orderId) && isValidId(itemId) && isValidOrderItem(incoming()) &&
+          incoming().orderId == orderId &&
+          incoming().customerId == request.auth.uid &&
+          existsAfter(/databases/$(database)/documents/products/$(incoming().productId)) &&
+          getAfter(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // Immutable inventory stock movement logs
+    match /inventoryLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(logId) && isValidInventoryLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/products/$(incoming().productId)) && (
+          (incoming().changeType == 'Order Deduction' && incoming().delta < 0) ||
+          isAdmin()
+        );
+      allow update, delete: if false;
+    }
+
+    // Public showroom & product gallery pictures with descriptions
+    match /galleries/{galleryId} {
+      allow get: if isValidId(galleryId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(galleryId) && isValidGalleryItem(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(galleryId) && isValidGalleryItem(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isValidId(galleryId) && isAdmin();
+    }
+  }
+}
